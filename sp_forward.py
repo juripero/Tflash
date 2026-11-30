@@ -10,8 +10,7 @@ Row splits are deliberately uneven (base + remainder) instead of padding the
 sequence, so no attention mask is needed and results stay numerically equivalent
 to the single-GPU path.
 
-Targets the MiniMax H3 API introduced by ComfyUI commit 8d534945, with support
-for baked-in PDD / PDD LoRA FinalLayer grids introduced by ComfyUI commit ede4e5f.
+Targets the MiniMax H3 API introduced by ComfyUI commit 8d534945.
 sp_forward mirrors MiniMaxH3Model._forward and must be re-checked when it changes.
 """
 
@@ -38,10 +37,6 @@ from comfy.ldm.minimax.model import (
     unpack_audio,
     unpatchify_video,
 )
-try:
-    from comfy.ldm.minimax.model import pdd_grid
-except ImportError:
-    pdd_grid = None
 from comfy.ldm.modules.attention import AttentionTensorContainer, optimized_attention
 
 PROFILE_OPS = bool(os.environ.get("MINIMAX_SP_PROFILE_OPS"))
@@ -102,6 +97,93 @@ class SPContext:
         return self.splits[self.rank]
 
 
+def all_to_all_single_ring_p2p(
+    output: torch.Tensor,
+    input: torch.Tensor,
+    output_split_sizes: list[int] | None = None,
+    input_split_sizes: list[int] | None = None,
+    group: dist.ProcessGroup | None = None,
+    async_op: bool = False,
+    tag: str = "",
+):
+    assert not async_op, "async_op=True is not supported in multi-step ring schedule"
+
+    p = dist.get_world_size(group)
+    rank = dist.get_rank(group)
+
+    # Default to equal splits along dim 0 when None (matching PyTorch semantics)
+    if input_split_sizes is None:
+        assert input.size(0) % p == 0
+        input_split_sizes = [input.size(0) // p] * p
+    if output_split_sizes is None:
+        assert output.size(0) % p == 0
+        output_split_sizes = [output.size(0) // p] * p
+
+    # Split input and output along dim 0 into per-rank views (zero-copy)
+    in_chunks = torch.split(input, input_split_sizes, dim=0)
+    out_chunks = torch.split(output, output_split_sizes, dim=0)
+
+    # Step 0: Local self-copy
+    if input_split_sizes[rank] > 0:
+        out_chunks[rank].copy_(in_chunks[rank])
+
+    # Test A: finish local queued work, then align all ranks on GPU before ring P2P.
+    # Second synchronize() ensures NCCL's async barrier completes on GPU before timing.
+    t_sync0 = time.perf_counter_ns()
+    torch.cuda.synchronize(input.device)
+    t_sync1 = time.perf_counter_ns()
+    dist.barrier(group=group)
+    torch.cuda.synchronize(input.device)
+    t_bar1 = time.perf_counter_ns()
+
+    prefix = f"[{tag}] " if tag else ""
+    if rank == 0:
+        sync_us = (t_sync1 - t_sync0) / 1_000
+        barrier_us = (t_bar1 - t_sync1) / 1_000
+        #print(
+        #    f"{prefix}pre-loop sync={sync_us:.1f} µs  barrier={barrier_us:.1f} µs  "
+        #    f"dtype={input.dtype} nbytes={input.nbytes} contig={input.is_contiguous()}"
+        #)
+
+    cur_stream = torch.cuda.current_stream(input.device)
+
+    # Steps 1..p-1: Collision-free 1-to-1 shift permutation
+    for step in range(1, p):
+        ev_start = torch.cuda.Event(enable_timing=True)
+        ev_end = torch.cuda.Event(enable_timing=True)
+
+        start = time.perf_counter_ns()
+        ev_start.record(cur_stream)
+
+        dst = (rank + step) % p
+        src = (rank - step + p) % p
+
+        ops = []
+        if input_split_sizes[dst] > 0:
+            ops.append(
+                dist.P2POp(dist.isend, in_chunks[dst].contiguous(), dst, group=group)
+            )
+        if output_split_sizes[src] > 0:
+            ops.append(
+                dist.P2POp(dist.irecv, out_chunks[src], src, group=group)
+            )
+
+        if ops:
+            reqs = dist.batch_isend_irecv(ops)
+            for req in reqs:
+                req.wait()
+
+        ev_end.record(cur_stream)
+        ev_end.synchronize()
+        end = time.perf_counter_ns()
+
+        gpu_us = ev_start.elapsed_time(ev_end) * 1_000
+        wall_us = (end - start) / 1_000
+        #if rank == 0:
+        #    print(f"{prefix}Step {step} GPU P2P: {gpu_us:.2f} µs (wall: {wall_us:.2f} µs)")
+    return output
+
+
 def a2a_gather_seq_scatter_heads(t, ctx):
     """[s_local, H, D] -> [S_total, H/P, D]."""
     s_local, heads, dim = t.shape
@@ -110,11 +192,12 @@ def a2a_gather_seq_scatter_heads(t, ctx):
     chunk = hp * dim
     send = t.reshape(s_local, p, chunk).transpose(0, 1).contiguous().view(-1)
     out = torch.empty(ctx.seq_len * chunk, dtype=t.dtype, device=t.device)
-    dist.all_to_all_single(
+    all_to_all_single_ring_p2p(
         out, send,
         output_split_sizes=[n * chunk for n in ctx.splits],
         input_split_sizes=[s_local * chunk] * p,
         group=ctx.group,
+        tag="a2a_qkv",
     )
     return out.view(ctx.seq_len, hp, dim)
 
@@ -125,11 +208,12 @@ def a2a_scatter_seq_gather_heads(t, ctx):
     p = ctx.world
     s_local = ctx.local
     out = torch.empty(p * s_local * chunk, dtype=t.dtype, device=t.device)
-    dist.all_to_all_single(
+    all_to_all_single_ring_p2p(
         out, t.contiguous().view(-1),
         output_split_sizes=[s_local * chunk] * p,
         input_split_sizes=[n * chunk for n in ctx.splits],
         group=ctx.group,
+        tag="a2a_out",
     )
     return out.view(p, s_local, chunk).transpose(0, 1).reshape(s_local, p * chunk)
 
@@ -391,23 +475,11 @@ def sp_forward(dit, x, timestep, context, transformer_options, minimax_payload, 
                 return (0, 0, row[:0] if torch.is_tensor(row) else row)
             return (lo-ctx.start, hi-ctx.start, row[lo-a:hi-a] if torch.is_tensor(row) else row)
 
-        if pdd_grid is not None and hasattr(dit.final_layer, "pdd_steps"):
-            n_pdd = dit.final_layer.pdd_steps
-            final_arg = (pdd_grid(n_pdd, shift_v), pdd_grid(n_pdd, shift_a))
-        else:
-            final_arg = (shift_v, shift_a)
+        v_local, a_local = dit.final_layer(h, t_emb, local_seg(video_seg), local_seg(audio_seg),
+                                          sigma_v, transformer_options.get("sample_sigmas"), (shift_v, shift_a))
 
-        v_local, a_local = dit.final_layer(
-            h, t_emb, local_seg(video_seg), local_seg(audio_seg),
-            sigma_v, transformer_options.get("sample_sigmas"), final_arg,
-        )
-
-        v_dim = v_local.shape[-1] if v_local is not None else getattr(
-            dit.final_layer, "video_dim", dit.final_layer.video_out.out_features
-        )
-        a_dim = a_local.shape[-1] if a_local is not None else dit.final_layer.audio_out.out_features
-        v = _gather_rows(v_local, counts_for(video_seg), ctx, v_dim, device)
-        a = _gather_rows(a_local, counts_for(audio_seg), ctx, a_dim, device)
+        v = _gather_rows(v_local, counts_for(video_seg), ctx, dit.final_layer.video_out.out_features, device)
+        a = _gather_rows(a_local, counts_for(audio_seg), ctx, dit.final_layer.audio_out.out_features, device)
     if PROFILE_OPS and rank == 0:
         prof_report(time.perf_counter() - t_fwd)
     if rank != 0:
