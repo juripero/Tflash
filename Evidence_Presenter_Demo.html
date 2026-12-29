@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Evidence Presenter · Invoice review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f3;color:#182f32;font:15px/1.5 system-ui,sans-serif;--teal:#08685e;--muted:#50676a;--line:#d5deda;--gold:#885218}button,select{font:inherit;color:inherit;cursor:pointer}button{background:white;border:1px solid #bccdc8;border-radius:7px;padding:8px 13px;font-size:14px;font-weight:600}button:hover{background:#f1f7f4}button:focus-visible,select:focus-visible{outline:3px solid #bb7127;outline-offset:2px}header{background:#102f32;color:white}main,header>div{margin:auto;width:min(1190px,93%)}header>div,.flex{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header>div{height:64px}header strong{font-size:17px;letter-spacing:-.4px}header strong:before{content:'◩';color:#86ddbc;margin-right:10px}header small{color:#b5d9d0}.cap,.tag,header small{letter-spacing:1.3px;font-weight:700;text-transform:uppercase;font-size:11px}.intro{margin:26px 0 20px}h1{margin:4px 0 0;letter-spacing:-1px;font:600 clamp(24px,2.35vw,34px)/1.2 Georgia,serif}.cap,.dim{color:var(--muted)}.dim{font-size:13px}select{display:block;margin-top:5px;padding:9px 26px 9px 10px;border:1px solid #b7c8c0;border-radius:6px;background:white;font-size:14px}label{max-width:100%}select{max-width:100%}.grid{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;align-items:start}article,aside{min-width:0;border:1px solid var(--line);background:white;border-radius:13px;overflow:hidden}.answer{padding:21px 23px 16px;background:#e1f2ec}.wait{background:#fff2d9}.tag{letter-spacing:.6px;background:#fff9;border-radius:4px;padding:4px 7px;color:var(--teal)}.wait .tag{color:var(--gold)}#value{font-size:clamp(28px,3vw,40px);letter-spacing:-1.6px;line-height:1.25;font-weight:650;margin-top:5px}p{margin:6px 0 0}.math{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 15px/1.6 ui-monospace,monospace}.math button{color:var(--teal);border:1px solid #b4d8cd;font-family:inherit;font-size:15px;padding:3px 6px}.details{background:transparent;border:none;border-bottom:1px dotted currentColor;border-radius:0;padding:0;font:inherit;letter-spacing:inherit;color:inherit}.pad{padding:17px 22px}h2{font-size:16px;margin:0;letter-spacing:-.2px}#links{margin:10px -8px 0}.row{border:1px solid transparent;border-top-color:#e3e9e6;background:white;display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:10px 8px;border-radius:0}.row[aria-pressed=true]{background:#eef7f3;border:1px solid #85b8a9;border-radius:7px}.id{font:600 12px/1.3 monospace;letter-spacing:.2px;color:var(--teal);border-radius:4px;padding:5px;background:#deeee8}.row small{font-size:12px;color:var(--muted);display:block;font-weight:400}.row b{font-weight:600}.row .end{margin-left:auto;text-align:right;font-size:12px;color:var(--teal)}.row .bad,.bad{color:var(--gold)}.foot{padding:13px 22px;font-size:13px;background:#f7f9f8;border-top:1px solid var(--line)}aside{position:sticky;top:12px}.viewer{background:#e8edea;padding:17px 20px}.paper{background:#fffefa;border:1px solid #d4d8d2;padding:24px 26px;box-shadow:0 2px 5px #20322b0a;font:16px/1.64 Georgia,serif;min-height:250px}.paper h3{font-size:21px;line-height:1.22;margin:12px 0}.paper .cap{font-family:system-ui,sans-serif;border-bottom:1px solid #cacdca;padding-bottom:10px}mark{color:inherit;background:#ffe798;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:2px 1px}.paper footer{font:12px system-ui,sans-serif;margin:20px 0 0;border-top:1px solid #daddd8;padding-top:9px;color:#596769}.why{margin:9px 0 18px}.actions{display:flex;gap:9px;flex-wrap:wrap}.primary{background:#09685d;color:white;border-color:#09685d}.primary:hover{background:#08534a}.note{padding:17px 0 24px}#reset{background:transparent;border:0;color:var(--teal);padding:5px 0}.back{display:none}table{width:100%;border-collapse:collapse;font:14px/1.4 system-ui,sans-serif}td{padding:7px 3px;border-bottom:1px solid #d5dbd8}td:last-child{text-align:right}#meta{margin-top:4px}#pick{color:var(--teal)}@media(max-width:850px){.grid{grid-template-columns:1fr}aside{position:static}.back{display:inline-block}header>div{height:auto;padding:14px 0;gap:3px}.intro{margin-top:17px}.pad,.answer,.viewer{padding:16px}.paper{padding:17px}.note{display:block}.row{gap:7px}.row .end{max-width:28%}}@media print{header,.actions,.back,#reset{display:none}.grid{display:block}aside{position:static;break-inside:avoid}body{background:white}}
+</style>
+</head>
+<body>
+<header><div><strong>Evidence Presenter</strong><small>Offline exhibit &nbsp; / &nbsp; Synthetic data</small></div></header>
+<main>
+<div class="flex intro"><div><div class="cap">Procurement &nbsp; / &nbsp; Northwind Components &nbsp; / &nbsp; INV-2048</div><h1>Did the July price exceed the cap?</h1></div>
+<label><span class="cap">Evidence available</span><select id="scenario"><option value="base">1 · Signed amendment</option><option value="email">2 · Unresolved exception email</option><option value="waiver">3 · Signed 8% exception</option><option value="missing">4 · Prior price missing</option></select></label></div>
+<div class="grid">
+<article id="claims">
+<div class="answer" id="summary" aria-live="polite">
+<div class="flex"><span class="cap">Potential invoice variance</span><span class="tag" id="status"></span></div>
+<div id="value"></div><p id="explain"></p><div class="math" id="math"></div>
+</div>
+<div class="pad"><div class="flex"><h2>Evidence for this answer</h2><span id="progress" class="dim"></span></div>
+<p class="dim">Select a record or a figure to inspect its source.</p><div id="links"></div></div>
+<div class="foot" id="outcome" aria-live="polite"></div>
+</article>
+<aside id="source" tabindex="-1">
+<div class="pad"><div class="flex"><h2 id="title"></h2><span class="cap" id="pick"></span></div><div class="dim" id="meta"></div></div>
+<div class="viewer"><div class="paper" id="document"></div></div>
+<div class="pad"><div class="cap">Why this matters</div><p class="why" id="why"></p><div class="actions"><button id="ok" class="primary">Confirm excerpt</button><button id="flag">Flag for review</button><button class="back" id="back">Back to answer</button></div></div>
+</aside>
+</div>
+<div class="flex note"><span class="dim">Fictional source excerpts · USD per unit, net of tax · Checks stay in this tab and reset on scenario change. No payment action.</span><button id="reset">Reset review ↺</button></div>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const source=(name,loc,brief,title,body,why)=>({name,loc,brief,title,body,why});
+const records={
+A:source('Master supply agreement','MSA-17 v1 · p. 12 · §4.2','Original cap · 3%','4.2  Annual price adjustment','For each Schedule B item, the unit price on July 1 may increase by <mark>no more than 3% over the net unit price in force on June 30</mark>. Prices are fixed until the next adjustment. A signed item rider may override the percentage for a specified term.','This sets the baseline date and adjustment method. Using 3% alone would suggest $50,000. Amendment 1 replaces that percentage for the item on this invoice.'),
+B:source('Amendment 1','AMD-17-1 v1 · p. 2 · §2','Replacement cap · 5%','2  Schedule B pricing','Effective <mark>July 1, 2026</mark>, for Schedule B item <mark>P-21 only, replace “3%” in §4.2 of MSA-17 with “5%”</mark>. All remaining terms of §4.2 continue in effect.','The replacement is limited to P-21. It preserves the June 30 baseline. The register records execution and any later exceptions.'),
+C:source('Approved price schedule','SCH-B v4 · row 14','Prior price · $100.00','Schedule B  /  30 June 2026','<table><tr><td>Agreement</td><td>MSA-17</td></tr><tr><td>Item</td><td>P-21</td></tr><tr><td>Unit</td><td>Each</td></tr><tr><td>Net unit price</td><td><mark>USD 100.00</mark></td></tr></table>','This is the agreed price on the reference date. An average across previous invoices could include other items or discounts.'),
+D:source('July invoice','INV-2048 v1 · p. 1 · line 7','10,000 units × $108.00','Northwind Components','<table><tr><td>Price date</td><td>01 Jul 2026</td></tr><tr><td>Agreement / item</td><td>MSA-17 / P-21</td></tr><tr><td>Quantity, each</td><td><mark>10,000</mark></td></tr><tr><td>Net unit price</td><td><mark>USD 108.00</mark></td></tr><tr><td>Net line total</td><td>USD 1,080,000</td></tr></table>','The date, agreement, item, unit and currency match the pricing rule. This is a gross line comparison before any subsequent credits.'),
+E:source('Supplier email','MSG-93 · 28 Jun 2026 · ¶2','Possible exception · 8%','Re  /  July adjustment','We discussed the increase yesterday. <mark>I understand that 8% is acceptable on P-21 for July.</mark> Can you send the signed rider?','A negotiation may change the outcome. Ask the contract owner to reconcile the communication with the signed records before reporting a variance.'),
+F:source('Signed item rider','RDR-17 v1 · p. 1 · §1','July exception · 8%','1  Temporary pricing exception','For <mark>P-21 on July 1, 2026, substitute 8% for the 5% in Amendment 1</mark> to MSA-17. The June 30 price basis is unchanged.','This scoped exception was recorded as executed by both parties. It raises the ceiling to $108 for this line. It does not change other items.'),
+G:source('Missing price input','Request · Schedule B · row 14','June 30 price needed','Price record required','Request the approved <mark>June 30 net price for MSA-17, P-21, USD per unit</mark> from procurement.','The invoice and cap alone cannot establish the prior price. A reviewer must supply the record. Confirming other evidence cannot fill this gap.')
+};
+let mode,current,list,checks;
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+function start(){
+mode=el('scenario').value;checks={};const extra=mode==='waiver'?'Rider RDR-17 signed by both parties on June 29. July 1 override verified.':mode==='email'?'MSG-93 is open. Confirmation of an item rider is outstanding.':'No other P-21 exception recorded for July 1.';
+records.R=source('Contract register','REG-17 · snapshot 02 Jul 2026','Execution & scope check','Procurement  /  MSA-17','MSA-17 and AMD-17-1 signed by both parties before July 1. Contract owner reviewed the P-21 register and designated correspondence through July 2. <mark>'+extra+'</mark>','This fictional owner check defines the search boundary. It cannot establish what exists outside the reviewed sources.');
+list=['A','B',...(mode==='email'?['E']:mode==='waiver'?['F']:[]),mode==='missing'?'G':'C','D','R'];
+current=({base:'B',email:'E',waiver:'F',missing:'G'})[mode];render();
+}
+function chip(id,v){return '<button data-id="'+id+'" aria-label="Inspect '+records[id].name+'">'+v+'</button>'}
+function render(){
+const flagged=list.filter(k=>checks[k]==='flag'),n=list.filter(k=>checks[k]==='ok').length;
+const blocked=flagged.length>0||['email','missing'].includes(mode),r=mode==='waiver'?8:5,limit=100*(100+r)/100,delta=Math.max(0,108-limit)*10000;
+el('summary').className='answer'+(blocked?' wait':'');
+el('value').textContent=blocked?'Withheld':money(delta);
+if(!blocked) el('value').innerHTML='<button class="details" data-id="T" aria-label="Show variance calculation">'+money(delta)+'</button>';
+el('status').textContent=blocked?'Needs review':n===list.length?'Excerpts checked':'Calculated';
+el('explain').textContent=flagged.length?'Resolve flagged evidence before relying on this figure.':({base:'Amendment 1 raises the cap from 3% to 5%. The billed price exceeds the $105 ceiling by $3 per unit.',email:'The supplier refers to an 8% exception. Confirm its status with the contract owner before counting this line.',waiver:'The signed rider permits 8% for this item and date. The billed price equals the $108 ceiling.',missing:'The 5% cap is documented. The approved June 30 price is missing, so the ceiling cannot be calculated.'})[mode];
+if(!blocked){
+ const cap=r===8?'F':'B';
+ el('explain').innerHTML=el('explain').textContent.replace(money(limit),'<button class="details" data-id="L">'+money(limit)+'</button>');
+ const calc='<p>Prior price '+chip('C','$100')+' × (1 + '+chip(cap,r+'%')+') = <mark>'+money(limit)+'</mark> per unit.</p>';
+ records.L=source('Unit price ceiling','Derived · Unit ceiling v1','', 'How the ceiling was calculated',calc+'<p>Reference date from '+chip('A','§4.2')+'. Execution and scope from '+chip('R','Register')+'.</p>','Use the date from the original agreement and the percentage that applies to this item. Select an input above to inspect the source.');
+ records.T=source('Variance calculation','Derived · Positive line variance v1','','How the line was calculated',calc+'<p>max(0, '+chip('D','$108')+' − '+chip('L',money(limit))+') × '+chip('D','10,000 units')+' = <mark>'+money(delta)+'</mark>.</p>','Each figure links to its inputs. This is the positive variance before any subsequent credits.');
+}
+el('math').innerHTML=blocked?chip(flagged[0]||(mode==='email'?'E':'G'),'Inspect blocker →'):'( '+chip('D','$108')+' − '+chip('C','$100')+' × '+chip(r===8?'F':'B',r===8?'1.08':'1.05')+' ) × '+chip('D','10,000');
+el('progress').textContent=n+' of '+list.filter(k=>k!=='G').length+' checked';
+el('links').innerHTML=list.map(k=>{const d=records[k];let end=checks[k]==='flag'?'Flagged':checks[k]==='ok'?'✓ Checked':({A:'Replaced in part',B:mode==='waiver'?'Overridden':'Applies',C:'Baseline',D:'Observed',E:'Unresolved',F:'Applies',G:'Missing',R:'Coverage'})[k];return '<button class="row" aria-pressed="'+(k===current)+'" data-id="'+k+'"><span class="id">'+k+'</span><span><b>'+d.name+'</b><small>'+d.brief+'</small></span><span class="end '+(checks[k]==='flag'||k==='G'||k==='E'?'bad':'')+'">'+end+'</span></button>'}).join('');
+el('outcome').textContent=blocked?'Excluded from totals. Never substitute the original cap or a zero variance.':delta?'Route to procurement for reconciliation. This amount is not a confirmed recovery.':'No positive variance on this line under the documented pricing rule.';
+const d=records[current];el('title').textContent=d.name;el('pick').textContent=(current==='G'?'Request ':['T','L'].includes(current)?'Calculation ':'Record ')+current;el('meta').textContent=d.loc;
+el('document').innerHTML='<div class="cap">Northwind &nbsp; / &nbsp; '+(current==='G'?'Input request':['T','L'].includes(current)?'Calculation':'Source excerpt')+'</div><h3>'+d.title+'</h3>'+d.body+'<footer>'+d.loc+'</footer>';el('why').textContent=d.why;
+el('ok').hidden=el('flag').hidden=['G','T','L'].includes(current);
+el('ok').textContent=checks[current]==='ok'?'Undo confirmation':'Confirm excerpt';el('flag').textContent=checks[current]==='flag'?'Clear flag':'Flag for review';
+}
+function inspect(e){let b=e.target.closest('button[data-id]');if(!b)return;current=b.dataset.id;render();if(innerWidth<=850){el('source').focus();el('source').scrollIntoView()}else (el('links').querySelector('[aria-pressed=true]')||el('source')).focus({preventScroll:true})}
+el('claims').addEventListener('click',inspect);el('document').addEventListener('click',inspect);
+for(const k of ['ok','flag'])el(k).onclick=()=>{checks[current]=checks[current]===k?null:k;render()};
+el('back').onclick=()=>el('claims').scrollIntoView();el('reset').onclick=start;el('scenario').onchange=start;start();
+</script>
+</body></html>
